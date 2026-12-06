@@ -5,8 +5,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.Serializable
 import org.michaelbel.plurals.databinding.PluralsFragmentBinding
 import kotlin.properties.Delegates
+
+@Serializable
+data object PluralsViewRoute: NavKey
 
 class PluralsFragment: Fragment(R.layout.plurals_fragment) {
 

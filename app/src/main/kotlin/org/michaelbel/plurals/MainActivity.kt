@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package org.michaelbel.plurals
 
 import android.os.Bundle
@@ -7,7 +5,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -17,19 +14,15 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.compose.AndroidFragment
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
 
 class MainActivity: FragmentActivity() {
 
@@ -39,8 +32,7 @@ class MainActivity: FragmentActivity() {
         enableEdgeToEdge()
         setContent {
             AppTheme {
-                val navController = rememberNavController()
-                var selectedTab by remember { mutableStateOf("View") }
+                val backStack = rememberNavBackStack(PluralsViewRoute)
 
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
@@ -55,8 +47,8 @@ class MainActivity: FragmentActivity() {
                     bottomBar = {
                         NavigationBar {
                             NavigationBarItem(
-                                selected = selectedTab == "View",
-                                onClick = { selectedTab = "View" },
+                                selected = backStack.last() == PluralsViewRoute,
+                                onClick = { backStack[0] = PluralsViewRoute },
                                 label = { Text("View") },
                                 icon = {
                                     Icon(
@@ -68,9 +60,10 @@ class MainActivity: FragmentActivity() {
                                     selectedTextColor = MaterialTheme.colorScheme.primary
                                 )
                             )
+
                             NavigationBarItem(
-                                selected = selectedTab == "Compose",
-                                onClick = { selectedTab = "Compose" },
+                                selected = backStack.last() == PluralsComposeRoute,
+                                onClick = { backStack[0] = PluralsComposeRoute },
                                 label = { Text("Compose") },
                                 icon = {
                                     Icon(
@@ -85,14 +78,14 @@ class MainActivity: FragmentActivity() {
                         }
                     }
                 ) { innerPadding ->
-                    NavHost(
-                        navController = navController,
-                        startDestination = selectedTab,
-                        modifier = Modifier.fillMaxSize().padding(innerPadding)
-                    ) {
-                        composable("View") { AndroidFragment(PluralsFragment::class.java) }
-                        composable("Compose") { PluralsComposable() }
-                    }
+                    NavDisplay(
+                        backStack = backStack,
+                        modifier = Modifier.fillMaxSize().padding(innerPadding),
+                        entryProvider = entryProvider {
+                            entry<PluralsViewRoute> { AndroidFragment(PluralsFragment::class.java) }
+                            entry<PluralsComposeRoute> { PluralsComposable() }
+                        }
+                    )
                 }
             }
         }
